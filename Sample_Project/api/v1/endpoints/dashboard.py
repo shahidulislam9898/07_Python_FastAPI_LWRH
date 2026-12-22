@@ -1,0 +1,14 @@
+from fastapi import APIRouter
+router = APIRouter()
+
+@router.get("/")
+async def get_dashboard():
+    return {"message": "Dashboard"}
+
+@router.get("/stats")
+async def get_stats():
+    return {"message": "Dashboard Stats"}
+
+@router.get("/recent-activity")
+async def get_recent_activity():
+    return {"message": "Recent Activity"}
