@@ -18,3 +18,9 @@ def database_url():
 
 def get_redis_url():
     pass
+
+def get_jwt_expiration():
+    pass
+
+def get_get_max_upload_size():
+    pass
