@@ -1,96 +1,52 @@
-from fastapi import FastAPI, Form
 import uvicorn
-from pydantic import BaseModel
-#from fastapi.responses import FileResponse
-#from fastapi import HTTPException
-app = FastAPI()
-
-class Person(BaseModel):
-    name:str
-    age:int
-    city:str
-    is_bangladesh:bool
-
-@app.post("/json")
-async def json( name:str=Form(), age:int=Form(), city:str=Form()):
-    return {
-        "name":name,
-        "age": age,
-        "city":city
-    }
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from core.database import create_tables
+from contextlib import asynccontextmanager
+from api.v1.project_run_api import router as api_router
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Starting up application....")
+    # create_tables()
+    print("Database tables created successfully!")
+    yield
+    print("Shutting down application....")
 
 
+app = FastAPI(
+    title="Sample API",
+    version="1.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"], )
+
+app.include_router(api_router, prefix="/api/v1")
 
 
+@app.get("/", status_code=200)
+async def root():
+    return {"message": "Hello API, this is our root"}
 
 
+@app.get("/health")
+async def health():
+    return {"message": "healthy"}
 
-# @app.get("/")
-# async def home():
-#     return {"message": "Hello FastAPI from inside script"}
-# @app.post("/create")
-# async def CreateData():
-#     return {"message": "Create Data "}
-# @app.delete("/delete")
-# async def DeleteData():
-#     return {"message": "Delete Data "}
-# @app.put("/edit")
-# async def EditData():
-#     return{"message": "Edit Data "}
 
-# @app.get("/read")
-# async def ReadData():
-#     return{"message": "Read Data "}
-
-# @app.get("/demo1")
-# async def demo1():
-#     return{"Get":"Demo1 Get Method"}
-
-## returning response
-# @app.get("/demo1")
-# async def demo1():
-#     return JSONResponse(
-#         status_code=201,
-#         content={
-#             "api":"/demo1",
-#             "method":"GET",
-#             "name": "ki",
-#             "learning": "python",
-#         }
-#     )
-## Returning http exception
-# @app.get("/demo1")
-# async def demo1():
-#     return HTTPException(
-#         status_code=400,
-#         detail="Problem HTTP Request"
-#     )
-
-## download request
-# @app.get("/download")
-# async def download_file():
-#     return FileResponse(
-#         path="DOC-20261213-WA0003.pdf",
-#         filename= "Md_Shahidul_Islam_CV_With_Documents.pdf",
-#         media_type="application/pdf"
-#     )
-#
-# @app.post("/demo2")
-# async def demo2():
-#     return{"Post":"Demo2 Post Method"}
-# @app.put("/demo3")
-# async def demo3():
-#     return{"Put":"Demo3 Put Method for full edit"}
-#
-# @app.patch("/demo4")
-# async def demo4():
-#     return{"Patch":"Demo4 Patch Method for partial edit"}
-# @app.delete("/demo5")
-# async def demo5():
-#     return{"Delete":"Demo5 Delete Method"}
-
-## run the project auto reload using play button of pycharm:
-if __name__ == '__main__':
-    uvicorn.run('main:app', host='127.0.0.1', port=8000, reload= True)
+if __name__ == "__main__":
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+    )
